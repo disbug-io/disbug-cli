@@ -97,6 +97,79 @@ Run `disbug configure` for Codex, Claude Code, or Cursor. Manual setup recipes a
 - [Hermes](docs/integrations/hermes.md)
 - [OpenClaw](docs/integrations/openclaw.md)
 
+### Use with Claude Code, Cursor, VS Code, Codex, Windsurf and Gemini CLI
+
+Install the CLI and run `disbug login` first. Every client below starts the same server: the command `disbug` with the argument `mcp`, over stdio.
+
+**Claude Code**
+
+```bash
+disbug configure --agent claude-code
+# or by hand:
+claude mcp add --scope user disbug -- disbug mcp
+```
+
+**Cursor**
+
+```bash
+disbug configure --agent cursor
+```
+
+Or add the server to `~/.cursor/mcp.json` (all projects) or `.cursor/mcp.json` (one project):
+
+```json
+{
+  "mcpServers": {
+    "disbug": {
+      "command": "disbug",
+      "args": ["mcp"]
+    }
+  }
+}
+```
+
+**VS Code (GitHub Copilot)**
+
+Add the server to `.mcp.json` at the workspace root, or to `~/.copilot/mcp-config.json` for every workspace:
+
+```json
+{
+  "mcpServers": {
+    "disbug": {
+      "type": "stdio",
+      "command": "disbug",
+      "args": ["mcp"]
+    }
+  }
+}
+```
+
+**Codex**
+
+```bash
+disbug configure --agent codex
+# or by hand:
+codex mcp add disbug -- disbug mcp
+```
+
+**Windsurf (now Devin Desktop)**
+
+```bash
+devin mcp add -s user disbug -- disbug mcp
+```
+
+Or add the same `mcpServers` entry as Cursor to `~/.config/devin/mcp_config.json`.
+
+**Gemini CLI**
+
+```bash
+gemini mcp add -s user disbug disbug mcp
+```
+
+Or add the same `mcpServers` entry as Cursor to `~/.gemini/settings.json`.
+
+After adding the server, start a new session in the client and ask it to use the Disbug `whoami` tool. If the client cannot find `disbug`, use the full path from `which disbug` as the command.
+
 ### Multi-profile
 
 ```bash

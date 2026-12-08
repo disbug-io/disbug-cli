@@ -1,0 +1,30 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.disbug-io/disbug",
+  "title": "Disbug",
+  "description": "Read website feedback pinned to page elements, with console, network and replay. Resolve each pin.",
+  "websiteUrl": "https://disbug.io",
+  "repository": {
+    "url": "https://github.com/disbug-io/disbug-cli",
+    "source": "github"
+  },
+  "version": "0.4.3",
+  "packages": [
+    {
+      "registryType": "oci",
+      "identifier": "ghcr.io/disbug-io/disbug-cli:0.4.3",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "DISBUG_TOKEN",
+          "description": "Disbug agent token. The server starts without it, but every report tool needs it.",
+          "format": "string",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}

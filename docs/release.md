@@ -58,3 +58,28 @@ The snapshot command builds local artifacts only. It does not publish packages.
 The `release` workflow stops before building if `CHANGELOG.md` has no section for the tag. Otherwise it builds the GitHub release artifacts, publishes that section as the release notes, and updates the Homebrew formula and Scoop manifest.
 
 You can also rerun a release from GitHub Actions using the manual `workflow_dispatch` input with an existing tag, for example `v0.1.0`. A rerun reads the notes from `CHANGELOG.md` on the branch you start it from (normally `main`). GoReleaser keeps an existing release's notes and only fills them in when they are empty.
+
+## MCP Registry listing
+
+`server.json` describes the server for the [official MCP Registry](https://registry.modelcontextprotocol.io). The Registry holds metadata only: it points at the container image `ghcr.io/disbug-io/disbug-cli:<version>`, built from the `Dockerfile` in this repo, and checks that the image carries the label `io.modelcontextprotocol.server.name="io.github.disbug-io/disbug"`.
+
+For each release that should appear in the Registry:
+
+1. Set `version` and the image tag in `server.json` to the released version, without the `v`.
+2. Build and push the public image:
+
+   ```bash
+   docker buildx build --platform linux/amd64,linux/arm64 \
+     --build-arg VERSION=vX.Y.Z \
+     -t ghcr.io/disbug-io/disbug-cli:X.Y.Z --push .
+   ```
+
+3. Publish the metadata with [`mcp-publisher`](https://github.com/modelcontextprotocol/registry/releases):
+
+   ```bash
+   mcp-publisher validate
+   mcp-publisher login github --token <token>
+   mcp-publisher publish
+   ```
+
+The `io.github.disbug-io/*` name needs proof of an organization Owner role. The interactive `mcp-publisher login github` cannot provide it, so use a personal access token from an Owner with the `read:org` scope, or publish from GitHub Actions with `mcp-publisher login github-oidc`.
