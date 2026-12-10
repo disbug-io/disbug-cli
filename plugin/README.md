@@ -1,6 +1,8 @@
 # Disbug plugin
 
-Pin notes on web page elements with the [Disbug Chrome extension](https://chromewebstore.google.com/detail/disbug-capture-bugs-for-y/ikogehheclkeaipcngkhdpnmfhjhpdio). Your coding agent reads the list, works through it and marks each pin resolved.
+Click and comment on your website. Your coding agent fixes it.
+
+You go through a page once with the [Disbug Chrome extension](https://chromewebstore.google.com/detail/disbug-capture-bugs-for-y/ikogehheclkeaipcngkhdpnmfhjhpdio) and click each thing that's wrong. Your agent takes the whole list and fixes it one by one.
 
 This plugin connects a coding agent to Disbug. It has two parts:
 

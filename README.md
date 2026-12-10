@@ -1,6 +1,8 @@
 # disbug
 
-Disbug's CLI and MCP server. You pin notes on web page elements with the Disbug Chrome extension. Your coding agent reads the list over MCP, works through it and marks each pin resolved.
+Click and comment on your website. Your coding agent fixes it.
+
+This is the Disbug CLI and MCP server: what your agent uses to read your comments, with the screenshot, console errors and failed requests for each one, and to mark each comment resolved once it is fixed.
 
 It is a single Go binary. Use the CLI from shell-capable agents, or connect its MCP server to an MCP-native agent.
 
