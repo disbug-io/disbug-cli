@@ -1,6 +1,6 @@
 # disbug
 
-Click and comment on your website. Your coding agent fixes it.
+You go through a page once and click each thing that's wrong. Your coding agent takes the whole list and fixes it one by one.
 
 This is the Disbug CLI and MCP server: what your agent uses to read your comments, with the screenshot, console errors and failed requests for each one, and to mark each comment resolved once it is fixed.
 
