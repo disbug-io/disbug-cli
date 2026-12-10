@@ -78,3 +78,12 @@ To check the file on your own machine, download [`mcp-publisher`](https://github
 ## Container image for directory checks
 
 The `Dockerfile` builds an image that starts `disbug mcp`. Some directories, Glama for one, build it to check that the server starts and lists its tools. It is not an install method and no release step pushes it.
+
+## Plugin for plugin directories
+
+`plugin/` is the folder that plugin directories read (Anthropic's directory, Grok Build Directory). It holds two manifests with the same details (`.claude-plugin/plugin.json` and `.cursor-plugin/plugin.json`), the MCP server entry in `.mcp.json`, a copy of the `using-disbug` skill, an icon and a README. A directory installs only that folder, so the skill has to be a copy: links and paths that leave the folder are refused.
+
+- The skill is edited in `internal/configure/assets/using-disbug/SKILL.md`. Copy it over `plugin/skills/using-disbug/SKILL.md` in the same change. `go test ./internal/configure/...` fails when the two files differ.
+- The plugin has its own `version`, apart from the CLI version. Raise it in both manifests whenever anything under `plugin/` changes, or people who installed the plugin keep the old copy.
+- Check the folder with `claude plugin validate --strict ./plugin`.
+- A directory that lists the plugin follows `main`. A change under `plugin/` that is merged to `main` reaches the listing after that directory's own checks.

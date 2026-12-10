@@ -1,0 +1,18 @@
+{
+  "name": "disbug",
+  "displayName": "Disbug",
+  "version": "1.0.0",
+  "description": "Pin notes on web page elements. Your coding agent works through the list.",
+  "author": {
+    "name": "Disbug",
+    "url": "https://disbug.io"
+  },
+  "homepage": "https://disbug.io",
+  "repository": "https://github.com/disbug-io/disbug-cli",
+  "license": "MIT",
+  "keywords": ["mcp", "bug-reports", "website-feedback", "chrome-extension"],
+  "icon": "./assets/icon.png",
+  "documentationUrl": "https://disbug.io/docs/connect-a-coding-agent-and-watch-for-reports-87cb32a4",
+  "supportUrl": "https://github.com/disbug-io/disbug-cli/issues",
+  "privacyPolicyUrl": "https://disbug.io/privacy-policy/"
+}

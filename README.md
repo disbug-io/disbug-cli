@@ -195,6 +195,12 @@ Or add the same `mcpServers` entry as Cursor to `~/.gemini/settings.json`.
 
 After adding the server, start a new session in the client and ask it to use the Disbug `whoami` tool. If the client cannot find `disbug`, use the full path from `which disbug` as the command.
 
+### Install as a plugin
+
+The [`plugin/`](plugin/) folder is a plugin for agents that install from a plugin directory. It holds the MCP server entry and the `using-disbug` skill, and nothing else.
+
+The plugin does not include the CLI. Install the CLI and sign in first, either with the [setup prompt](#set-up-with-one-prompt) or with [Install](#install) and `disbug login`. See [plugin/README.md](plugin/README.md).
+
 ### Multi-profile
 
 ```bash
