@@ -61,25 +61,20 @@ You can also rerun a release from GitHub Actions using the manual `workflow_disp
 
 ## MCP Registry listing
 
-`server.json` describes the server for the [official MCP Registry](https://registry.modelcontextprotocol.io). The Registry holds metadata only: it points at the container image `ghcr.io/disbug-io/disbug-cli:<version>`, built from the `Dockerfile` in this repo, and checks that the image carries the label `io.modelcontextprotocol.server.name="io.github.disbug-io/disbug"`.
+`server.json` describes the server for the [official MCP Registry](https://registry.modelcontextprotocol.io). The Registry holds metadata only. The record has no package: its `websiteUrl` points at the page that explains how to install and connect the CLI, which the Registry accepts in place of a package or a remote endpoint (see [Official Registry requirements](https://github.com/modelcontextprotocol/registry/blob/main/docs/reference/server-json/official-registry-requirements.md)). No container image is needed.
+
+A published version cannot be edited, only followed by a newer one. Read `server.json` twice before publishing.
 
 For each release that should appear in the Registry:
 
-1. Set `version` and the image tag in `server.json` to the released version, without the `v`.
-2. Build and push the public image:
+1. Set `version` in `server.json` to the released version, without the `v`, and merge that to `main`.
+2. In GitHub Actions, run the `publish-mcp-registry` workflow from `main` with `dry_run` on. It validates `server.json` and publishes nothing.
+3. Run it again from `main` with `dry_run` off. It signs in with GitHub Actions OIDC, which proves the `io.github.disbug-io` name without a personal token, and publishes.
 
-   ```bash
-   docker buildx build --platform linux/amd64,linux/arm64 \
-     --build-arg VERSION=vX.Y.Z \
-     -t ghcr.io/disbug-io/disbug-cli:X.Y.Z --push .
-   ```
+The workflow starts by hand only. It never runs on a push or a pull request.
 
-3. Publish the metadata with [`mcp-publisher`](https://github.com/modelcontextprotocol/registry/releases):
+To check the file on your own machine, download [`mcp-publisher`](https://github.com/modelcontextprotocol/registry/releases) and run `mcp-publisher validate`.
 
-   ```bash
-   mcp-publisher validate
-   mcp-publisher login github --token <token>
-   mcp-publisher publish
-   ```
+## Container image for directory checks
 
-The `io.github.disbug-io/*` name needs proof of an organization Owner role. The interactive `mcp-publisher login github` cannot provide it, so use a personal access token from an Owner with the `read:org` scope, or publish from GitHub Actions with `mcp-publisher login github-oidc`.
+The `Dockerfile` builds an image that starts `disbug mcp`. Some directories, Glama for one, build it to check that the server starts and lists its tools. It is not an install method and no release step pushes it.

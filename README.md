@@ -1,8 +1,33 @@
 # disbug
 
-Disbug CLI and MCP server for AI coding agents.
+Disbug's CLI and MCP server. You pin notes on web page elements with the Disbug Chrome extension. Your coding agent reads the list over MCP, works through it and marks each pin resolved.
 
-A single Go binary that reads bug-report sessions from your team's Disbug instance, plus downloaded local report JSON files. Use the CLI from shell-capable agents, or connect its MCP server to an MCP-native agent.
+It is a single Go binary. Use the CLI from shell-capable agents, or connect its MCP server to an MCP-native agent.
+
+## Set up with one prompt
+
+Paste this into Claude Code, Codex or Cursor inside your project folder:
+
+```text
+I want to set up Disbug. Read https://app.disbug.io/agent-setup/ and follow its instructions.
+```
+
+The agent installs the CLI, opens Disbug in your browser so you can sign in and approve the connection, and configures itself. To do the same steps by hand, see [Install](#install) and [Quickstart](#quickstart).
+
+## What the server can read and change
+
+`disbug mcp` runs on your machine over stdio. It calls the Disbug API with the token that `disbug login` saved in your user config directory. It needs a Disbug account and the [Disbug Chrome extension](https://chromewebstore.google.com/detail/disbug-capture-bugs-for-y/ikogehheclkeaipcngkhdpnmfhjhpdio), which is where reports are made.
+
+| Tools | What they do |
+|---|---|
+| `list_sessions`, `search_sessions`, `get_session` | Find a report and read its pins. The tools call a report a session. |
+| `get_pin`, `get_pins`, `search_pins` | Read a pin's note, element and screenshot. If diagnostics were turned on for the site, also its console errors, failed requests, recent user actions and replay. The agent asks only for the fields it needs. |
+| `download_attachment` | Read a file attached to a pin. |
+| `set_pin_status`, `set_session_status` | Mark a pin or a report open, resolved or dismissed, with an optional note. These are the only tools that change anything, and they work only when the agent's connection allows status updates. |
+| `whoami` | Show which Disbug agent and team the server is signed in as. |
+| `inspect_local_report` | Read a report file that was downloaded to your disk. |
+
+For what the extension captures and how it is stored, see the [privacy policy](https://disbug.io/privacy-policy/).
 
 ## Install
 
@@ -99,7 +124,7 @@ Run `disbug configure` for Codex, Claude Code, or Cursor. Manual setup recipes a
 
 ### Use with Claude Code, Cursor, VS Code, Codex, Windsurf and Gemini CLI
 
-Install the CLI and run `disbug login` first. Every client below starts the same server: the command `disbug` with the argument `mcp`, over stdio.
+The [setup prompt](#set-up-with-one-prompt) covers Claude Code, Codex and Cursor. To connect a client by hand, install the CLI and run `disbug login` first. Every client below starts the same server: the command `disbug` with the argument `mcp`, over stdio.
 
 **Claude Code**
 

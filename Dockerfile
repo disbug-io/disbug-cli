@@ -1,6 +1,6 @@
-# Image for MCP directories that run the server in a container (the official
-# MCP Registry's OCI package type, Glama's checks). Homebrew and Scoop stay the
-# normal install. Keep the Go version equal to the toolchain line in go.mod.
+# Image for MCP directories that build and start the server in a container to
+# check it (Glama does). It is not an install method: Homebrew, Scoop and the
+# release binaries are. Keep the Go version equal to the toolchain line in go.mod.
 FROM golang:1.26.11-alpine AS build
 WORKDIR /src
 COPY go.mod go.sum ./
@@ -12,7 +12,8 @@ RUN CGO_ENABLED=0 go build -trimpath \
     -o /out/disbug ./cmd/disbug
 
 FROM gcr.io/distroless/static-debian12:nonroot
-# The MCP Registry checks this label against the name in server.json.
+# Same name as in server.json. The MCP Registry checks this label if the
+# image is ever listed there as a package.
 LABEL io.modelcontextprotocol.server.name="io.github.disbug-io/disbug"
 LABEL org.opencontainers.image.source="https://github.com/disbug-io/disbug-cli"
 LABEL org.opencontainers.image.licenses="MIT"
