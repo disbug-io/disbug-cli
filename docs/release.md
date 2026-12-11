@@ -81,9 +81,12 @@ The `Dockerfile` builds an image that starts `disbug mcp`. Some directories, Gla
 
 ## Plugin for plugin directories
 
-`plugin/` is the folder that plugin directories read (Anthropic's directory, Grok Build Directory). It holds two manifests with the same details (`.claude-plugin/plugin.json` and `.cursor-plugin/plugin.json`), the MCP server entry in `.mcp.json`, a copy of the `using-disbug` skill, an icon and a README. A directory installs only that folder, so the skill has to be a copy: links and paths that leave the folder are refused.
+`plugin/` is the folder that plugin directories read (Anthropic's directory, Grok Build Directory). It holds two manifests with the same details (`.claude-plugin/plugin.json` and `.cursor-plugin/plugin.json`), the same MCP server entry in `.mcp.json` for Claude and `mcp.json` for Grok, a copy of the `using-disbug` skill, an icon and a README. A directory installs only that folder, so the skill has to be a copy: links and paths that leave the folder are refused.
+
+The plugin runs `disbug mcp` locally over stdio. Its default API is `https://app.disbug.io`; a stored profile `api_url` or `DISBUG_API_URL` changes that destination, and `DISBUG_TOKEN` can override the stored token. When a requested report includes a session replay, the CLI downloads it from the storage URL returned by the configured API and caches it locally. The network request boundary is therefore the configured Disbug API and, for a requested replay, the API-returned storage URL.
 
 - The skill is edited in `internal/configure/assets/using-disbug/SKILL.md`. Copy it over `plugin/skills/using-disbug/SKILL.md` in the same change. `go test ./internal/configure/...` fails when the two files differ.
+- Keep `plugin/.mcp.json` and `plugin/mcp.json` byte-for-byte identical. The same test fails if either discovery file is missing, differs, or does not run `disbug mcp`.
 - The plugin has its own `version`, apart from the CLI version. Raise it in both manifests whenever anything under `plugin/` changes, or people who installed the plugin keep the old copy.
 - Check the folder with `claude plugin validate --strict ./plugin`.
 - A directory that lists the plugin follows `main`. A change under `plugin/` that is merged to `main` reaches the listing after that directory's own checks.

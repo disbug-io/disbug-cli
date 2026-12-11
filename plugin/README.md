@@ -23,7 +23,7 @@ You need a Disbug account and the Chrome extension, which is where reports are m
 
 ## What it runs and where data goes
 
-The plugin runs one command on your machine, `disbug mcp`, over stdio. That command calls the Disbug API at `app.disbug.io` with the token that `disbug login` saved in your user config directory. When the agent asks for a session replay, the command downloads it from the storage link that the API returns and keeps a copy in a cache folder on your machine. It sends your data to no other service. The plugin has no hooks and no scripts.
+The plugin runs one command on your machine, `disbug mcp`, over stdio. By default, that command sends API requests to `https://app.disbug.io` with the token that `disbug login` saved in your user config directory. A stored profile `api_url`, `DISBUG_API_URL`, or `DISBUG_TOKEN` can override that API destination or token. When the agent asks for a session replay, the command downloads it from the storage URL returned by the configured API and keeps a copy in a cache folder on your machine. Its network request boundary is therefore the configured Disbug API and, for a requested replay, the API-returned storage URL. The plugin itself has no hooks and no scripts.
 
 ## What the agent can read and change
 
