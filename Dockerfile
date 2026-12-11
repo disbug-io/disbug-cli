@@ -1,7 +1,7 @@
 # Image for MCP directories that build and start the server in a container to
 # check it (Glama does). It is not an install method: Homebrew, Scoop and the
 # release binaries are. Keep the Go version equal to the toolchain line in go.mod.
-FROM golang:1.26.11-alpine AS build
+FROM golang:1.26.12-alpine AS build
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
