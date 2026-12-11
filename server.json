@@ -1,0 +1,12 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.disbug-io/disbug",
+  "title": "Disbug",
+  "description": "Go through a page once and click each thing that's wrong. Your coding agent fixes the whole list.",
+  "websiteUrl": "https://disbug.io/docs/connect-a-coding-agent-and-watch-for-reports-87cb32a4",
+  "repository": {
+    "url": "https://github.com/disbug-io/disbug-cli",
+    "source": "github"
+  },
+  "version": "0.4.3"
+}

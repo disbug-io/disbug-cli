@@ -1,8 +1,35 @@
 # disbug
 
-Disbug CLI and MCP server for AI coding agents.
+You go through a page once and click each thing that's wrong. Your coding agent takes the whole list and fixes it one by one.
 
-A single Go binary that reads bug-report sessions from your team's Disbug instance, plus downloaded local report JSON files. Use the CLI from shell-capable agents, or connect its MCP server to an MCP-native agent.
+This is the Disbug CLI and MCP server: what your agent uses to read your comments, with the screenshot, console errors and failed requests for each one, and to mark each comment resolved once it is fixed.
+
+It is a single Go binary. Use the CLI from shell-capable agents, or connect its MCP server to an MCP-native agent.
+
+## Set up with one prompt
+
+Paste this into Claude Code, Codex or Cursor inside your project folder:
+
+```text
+I want to set up Disbug. Read https://app.disbug.io/agent-setup/ and follow its instructions.
+```
+
+The agent installs the CLI, opens Disbug in your browser so you can sign in and approve the connection, and configures itself. To do the same steps by hand, see [Install](#install) and [Quickstart](#quickstart).
+
+## What the server can read and change
+
+`disbug mcp` runs on your machine over stdio. It calls the Disbug API with the token that `disbug login` saved in your user config directory. It needs a Disbug account and the [Disbug Chrome extension](https://chromewebstore.google.com/detail/disbug-capture-bugs-for-y/ikogehheclkeaipcngkhdpnmfhjhpdio), which is where reports are made.
+
+| Tools | What they do |
+|---|---|
+| `list_sessions`, `search_sessions`, `get_session` | Find a report and read its pins. The tools call a report a session. |
+| `get_pin`, `get_pins`, `search_pins` | Read a pin's note, element and screenshot. If diagnostics were turned on for the site, also its console errors, failed requests, recent user actions and replay. The agent asks only for the fields it needs. |
+| `download_attachment` | Read a file attached to a pin. |
+| `set_pin_status`, `set_session_status` | Mark a pin or a report open, resolved or dismissed, with an optional note. These are the only tools that change anything, and they work only when the agent's connection allows status updates. |
+| `whoami` | Show which Disbug agent and team the server is signed in as. |
+| `inspect_local_report` | Read a report file that was downloaded to your disk. |
+
+For what the extension captures and how it is stored, see the [privacy policy](https://disbug.io/privacy-policy/).
 
 ## Install
 
@@ -96,6 +123,85 @@ Run `disbug configure` for Codex, Claude Code, or Cursor. Manual setup recipes a
 - [Cursor](docs/integrations/cursor.md)
 - [Hermes](docs/integrations/hermes.md)
 - [OpenClaw](docs/integrations/openclaw.md)
+
+### Use with Claude Code, Cursor, VS Code, Codex, Windsurf and Gemini CLI
+
+The [setup prompt](#set-up-with-one-prompt) covers Claude Code, Codex and Cursor. To connect a client by hand, install the CLI and run `disbug login` first. Every client below starts the same server: the command `disbug` with the argument `mcp`, over stdio.
+
+**Claude Code**
+
+```bash
+disbug configure --agent claude-code
+# or by hand:
+claude mcp add --scope user disbug -- disbug mcp
+```
+
+**Cursor**
+
+```bash
+disbug configure --agent cursor
+```
+
+Or add the server to `~/.cursor/mcp.json` (all projects) or `.cursor/mcp.json` (one project):
+
+```json
+{
+  "mcpServers": {
+    "disbug": {
+      "command": "disbug",
+      "args": ["mcp"]
+    }
+  }
+}
+```
+
+**VS Code (GitHub Copilot)**
+
+Add the server to `.mcp.json` at the workspace root, or to `~/.copilot/mcp-config.json` for every workspace:
+
+```json
+{
+  "mcpServers": {
+    "disbug": {
+      "type": "stdio",
+      "command": "disbug",
+      "args": ["mcp"]
+    }
+  }
+}
+```
+
+**Codex**
+
+```bash
+disbug configure --agent codex
+# or by hand:
+codex mcp add disbug -- disbug mcp
+```
+
+**Windsurf (now Devin Desktop)**
+
+```bash
+devin mcp add -s user disbug -- disbug mcp
+```
+
+Or add the same `mcpServers` entry as Cursor to `~/.config/devin/mcp_config.json`.
+
+**Gemini CLI**
+
+```bash
+gemini mcp add -s user disbug disbug mcp
+```
+
+Or add the same `mcpServers` entry as Cursor to `~/.gemini/settings.json`.
+
+After adding the server, start a new session in the client and ask it to use the Disbug `whoami` tool. If the client cannot find `disbug`, use the full path from `which disbug` as the command.
+
+### Install as a plugin
+
+The [`plugin/`](plugin/) folder is a plugin for agents that install from a plugin directory. It holds the MCP server entry and the `using-disbug` skill, and nothing else.
+
+The plugin does not include the CLI. Install the CLI and sign in first, either with the [setup prompt](#set-up-with-one-prompt) or with [Install](#install) and `disbug login`. See [plugin/README.md](plugin/README.md).
 
 ### Multi-profile
 
