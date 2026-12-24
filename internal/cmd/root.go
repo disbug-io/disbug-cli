@@ -34,6 +34,7 @@ type CLI struct {
 	Session    SessionCmd    `cmd:"" name:"session" help:"Show a cloud session summary from its report URL."`
 	Pin        PinCmd        `cmd:"" name:"pin" help:"Fetch selected evidence for one pin from a report URL."`
 	Pins       PinsCmd       `cmd:"" name:"pins" help:"Fetch evidence for pins from multiple report URLs."`
+	Video      VideoCmd      `cmd:"" name:"video" help:"Download playable video evidence from a cloud report."`
 	Attachment AttachmentCmd `cmd:"" name:"attachment" help:"Download a file attached to a cloud pin."`
 	Search     SearchCmd     `cmd:"" name:"search" help:"Search cloud sessions or pins."`
 	Watch      WatchCmd      `cmd:"" name:"watch" help:"Stream newly saved cloud sessions as events."`

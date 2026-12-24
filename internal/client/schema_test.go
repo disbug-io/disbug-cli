@@ -77,10 +77,13 @@ func TestBackendOpenAPISchemaContract(t *testing.T) {
 		"PinLite",
 		"PinStatusResponse",
 		"Project",
+		"Recording",
 		"Reporter",
 		"SearchPinsResponse",
 		"SearchSessionsResponse",
 		"SessionDetail",
+		"SessionListPin",
+		"SessionPin",
 		"SessionAttachment",
 		"SessionStatusResponse",
 		"SessionSummary",
@@ -141,6 +144,17 @@ func TestBackendOpenAPISchemaContract(t *testing.T) {
 	assertPropertyPresent(t, doc.Components.Schemas["SessionSummary"].Value, "attachments")
 	assertPropertyPresent(t, doc.Components.Schemas["SessionDetail"].Value, "title")
 	assertPropertyPresent(t, doc.Components.Schemas["PinLite"].Value, "attachments")
+	assertPropertyPresent(t, doc.Components.Schemas["PinLite"].Value, "recording")
+	assertPropertyPresent(t, doc.Components.Schemas["SessionListPin"].Value, "recording")
+	assertPropertyPresent(t, doc.Components.Schemas["SessionDetail"].Value, "video_recording")
+	assertPropertyPresent(t, doc.Components.Schemas["SessionDetail"].Value, "recording")
+	for _, field := range []string{"capture_id", "state", "duration_ms", "trim_start_ms", "trim_end_ms", "playback_url", "poster_url", "failure_code"} {
+		assertPropertyPresent(t, doc.Components.Schemas["Recording"].Value, field)
+	}
+	list := doc.Paths.Find("/api/sessions/").Get
+	if include := operationParameter(list, "include"); include == nil || !enumContains(include.Schema.Value.Enum, "pins") {
+		t.Fatal("GET /api/sessions/ must support include=pins")
+	}
 	assertPropertyAbsent(t, doc.Components.Schemas["SessionSummary"].Value, "created_at")
 	assertPropertyAbsent(t, doc.Components.Schemas["ErrorEnvelope"].Value, "error")
 	assertPropertyPresent(t, doc.Components.Schemas["ErrorEnvelope"].Value, "code")

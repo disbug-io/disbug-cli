@@ -13,10 +13,11 @@ import (
 
 // ListSessionsInput is the input for the list_sessions MCP tool.
 type ListSessionsInput struct {
-	Source  string `json:"source,omitempty" jsonschema:"Source: auto or cloud"`
-	Status  string `json:"status,omitempty" jsonschema:"Filter by status: open, resolved, or dismissed"`
-	Project string `json:"project,omitempty" jsonschema:"Filter by project slug"`
-	Limit   int    `json:"limit,omitempty" jsonschema:"Maximum results to return; defaults to 50 and is capped at 100"`
+	IncludePins bool   `json:"include_pins,omitempty" jsonschema:"Include pin feedback, attachments, and recording metadata"`
+	Source      string `json:"source,omitempty" jsonschema:"Source: auto or cloud"`
+	Status      string `json:"status,omitempty" jsonschema:"Filter by status: open, resolved, or dismissed"`
+	Project     string `json:"project,omitempty" jsonschema:"Filter by project slug"`
+	Limit       int    `json:"limit,omitempty" jsonschema:"Maximum results to return; defaults to 50 and is capped at 100"`
 }
 
 func registerListSessions(srv *sdkmcp.Server, deps *Deps) {
@@ -43,9 +44,10 @@ func registerListSessions(srv *sdkmcp.Server, deps *Deps) {
 		}
 
 		resp, err := deps.Client.ListSessions(ctx, &client.ListSessionsParams{
-			Status:  in.Status,
-			Project: in.Project,
-			Limit:   limit,
+			IncludePins: in.IncludePins,
+			Status:      in.Status,
+			Project:     in.Project,
+			Limit:       limit,
 		})
 		if err != nil {
 			return nil, nil, errors.New(errfmt.Format(err))

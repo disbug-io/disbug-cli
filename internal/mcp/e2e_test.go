@@ -26,6 +26,7 @@ var e2eTools = []string{
 	"get_pin",
 	"get_pins",
 	"download_attachment",
+	"download_video",
 	"inspect_local_report",
 	"search_sessions",
 	"search_pins",

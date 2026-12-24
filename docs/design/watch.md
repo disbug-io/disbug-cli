@@ -67,7 +67,8 @@ Stdout is one JSON object per line. Flush after every write.
 - `type` is reserved for future event kinds. v1 emits `session.new`.
 - `source` is always `cloud` for launch.
 - `backfill` is `true` for `--since` backfill events. Consumers should not notify or run side effects for backfill events.
-- `session.pins` is ordered by pin number.
+- `session.pins` is ordered by pin number. Recording pins include a `recording` object with state, duration and trim in milliseconds, and playback and poster URLs when available. Legacy file URLs appear in `video_recording` on the pin or session. Older servers can also return a session-level `recording`.
+- To retrieve a clip from a watch event, use `disbug video download` with `session.ref` and the selected `?pin=<pin_number>`. For session-level legacy video, use `session.ref`. The download fetches a fresh playback URL.
 
 ## Text Format
 

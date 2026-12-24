@@ -45,6 +45,8 @@ type SessionSummary struct {
 	FreeTierLocked       bool                `json:"free_tier_locked"`
 	IsSample             bool                `json:"is_sample"`
 	Attachments          []SessionAttachment `json:"attachments"`
+	ReportType           string              `json:"report_type,omitempty"`
+	Pins                 []SessionListPin    `json:"pins,omitempty"`
 }
 
 // ListSessionsParams holds optional filters for ListSessions.
@@ -55,6 +57,7 @@ type ListSessionsParams struct {
 	Cursor          string
 	CreatedAtAfter  string
 	CreatedAtBefore string
+	IncludePins     bool
 }
 
 // ListSessionsResponse is the paginated session list response.
@@ -95,6 +98,9 @@ func (c *Client) ListSessions(ctx context.Context, p *ListSessionsParams) (*List
 	path := "/api/sessions/"
 	if p != nil {
 		query := url.Values{}
+		if p.IncludePins {
+			query.Set("include", "pins")
+		}
 		if p.Status != "" {
 			query.Set("status", p.Status)
 		}
@@ -121,6 +127,15 @@ func (c *Client) ListSessions(ctx context.Context, p *ListSessionsParams) (*List
 	var resp ListSessionsResponse
 	if err := c.doJSON(ctx, http.MethodGet, path, nil, &resp); err != nil {
 		return nil, err
+	}
+
+	// The API replaces pin_count and first_pin_feedback with pins when requested.
+	for i := range resp.Results {
+		session := &resp.Results[i]
+		if len(session.Pins) > 0 {
+			session.PinCount = len(session.Pins)
+			session.FirstPinFeedback = session.Pins[0].Feedback
+		}
 	}
 
 	return &resp, nil
@@ -182,8 +197,17 @@ func searchPath(p *SearchParams, scope string) string {
 	return "/api/search/?" + query.Encode()
 }
 
-// PinLite is a compact pin record embedded in session responses.
+// SessionListPin is a compact pin returned by the optional session list expansion.
+type SessionListPin struct {
+	Number      int64        `json:"number"`
+	Feedback    string       `json:"feedback"`
+	Recording   *Recording   `json:"recording,omitempty"`
+	Attachments []Attachment `json:"attachments"`
+}
+
+// PinLite is a compact pin record returned by search and embedded in session responses.
 type PinLite struct {
+	Recording   *Recording     `json:"recording,omitempty"`
 	Number      int64          `json:"number"`
 	Feedback    string         `json:"feedback"`
 	Status      string         `json:"status"`
@@ -221,6 +245,12 @@ type AgentActivity struct {
 	CreatedAt    string `json:"created_at"`
 }
 
+// SessionPin also carries the legacy file URL from the session detail response.
+type SessionPin struct {
+	PinLite
+	VideoRecording string `json:"video_recording,omitempty"`
+}
+
 // SessionDetail is a full session record with its pins.
 type SessionDetail struct {
 	Title                string          `json:"title"`
@@ -232,7 +262,10 @@ type SessionDetail struct {
 	Reporter             *Reporter       `json:"reporter"`
 	URL                  string          `json:"url"`
 	UpdatedAt            string          `json:"updated_at"`
-	Pins                 []PinLite       `json:"pins"`
+	Pins                 []SessionPin    `json:"pins"`
+	Recording            *Recording      `json:"recording,omitempty"`
+	VideoRecording       string          `json:"video_recording,omitempty"`
+	ReportType           string          `json:"report_type,omitempty"`
 	AgentLog             []AgentActivity `json:"agent_log"`
 }
 
