@@ -6,6 +6,18 @@ Each version's section below is used as its GitHub release notes. Before tagging
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-24
+
+### Added
+- Download recordings with `disbug video download` or the MCP `download_video` tool. Both support recording pins and legacy pin or session video. MCP also returns a playback link.
+- See available recordings in session and pin details, pin search, expanded session lists, and watch output.
+
+### Changed
+- The CLI and MCP docs show how to inspect previously saved Disbug report JSON files.
+
+### Security
+- Builds now use Go 1.26.12, which includes standard-library security fixes.
+
 ## [0.4.3] - 2026-11-16
 
 ### Fixed
