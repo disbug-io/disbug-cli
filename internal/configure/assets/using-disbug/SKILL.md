@@ -1,6 +1,6 @@
 ---
 name: using-disbug
-description: Use Disbug reports, sessions, pins, or downloaded report JSON to investigate and verify bugs.
+description: Use Disbug reports, sessions, pins, or previously saved report JSON to investigate and verify bugs.
 ---
 
 # Using Disbug
@@ -19,7 +19,7 @@ Do not assume that having the `disbug mcp` command means the current agent is co
 
 1. Treat the report URL as the stable identity for a cloud report. Preserve any `?pin=` selection.
 2. Start with the session summary or the selected pin's feedback. Establish what the user expected, what happened, the page, and the relevant time window.
-3. Fetch only the evidence needed for the current hypothesis. Useful evidence can include console output, network activity, user actions, page state, screenshots, storage, system context, and files attached to a pin. Session and pin output includes attachment filenames and IDs; download a relevant attachment so its contents reach the agent.
+3. Fetch only the evidence needed for the current hypothesis. Useful evidence can include console output, network activity, user actions, page state, screenshots, storage, system context, and files attached to a pin. Session and pin output includes attachment filenames and IDs; download a relevant attachment so its contents reach the agent. When a pin has a recording, use the CLI video download command or the MCP `download_video` tool with its report URL and pin selection. Use the local file or fresh playback link to inspect the clip before relying on its contents.
 4. Correlate evidence before changing code. Prefer timestamps, request IDs, routes, and visible state over guesses.
 5. Implement the smallest well-supported fix, then run the repository's relevant checks.
 6. Verify against the original report. If new reports are arriving during a live debugging session, use Disbug's watch capability to continue from fresh evidence.
@@ -27,7 +27,7 @@ Do not assume that having the `disbug mcp` command means the current agent is co
 
 Fetching, reading, or diagnosing a report must never change its status. A status update is an explicit final workflow action performed through the Disbug CLI or MCP tool; it is not background automation. Keep pin notes attached to the pin they describe. Do not update the session status automatically, including when every pin is resolved or dismissed. Use the session status command or MCP tool only when the user explicitly requests a session-status change.
 
-For a downloaded report JSON file, inspect the local file with the CLI or the MCP local-report capability. Local JSON inspection does not require cloud authentication.
+Use `disbug inspect` or the MCP `inspect_local_report` tool to read a previously saved report JSON file. Local JSON inspection does not require cloud authentication.
 
 ## Efficient evidence use
 

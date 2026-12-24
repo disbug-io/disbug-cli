@@ -49,7 +49,7 @@ var wireFields = map[string]string{
 
 // ParseSession parses a Disbug report URL.
 func ParseSession(arg string) (SessionRef, error) {
-	parsedURL, err := parseReportURL(arg)
+	parsedURL, err := ParseReport(arg)
 	if err != nil {
 		return SessionRef{}, fmt.Errorf("invalid session ref %q: %w", arg, err)
 	}
@@ -59,7 +59,7 @@ func ParseSession(arg string) (SessionRef, error) {
 
 // ParsePin parses a Disbug report URL with a pin query parameter.
 func ParsePin(arg string) (PinRef, error) {
-	parsedURL, err := parseReportURL(arg)
+	parsedURL, err := ParseReport(arg)
 	if err != nil {
 		return PinRef{}, fmt.Errorf("invalid pin ref %q: %w", arg, err)
 	}
@@ -67,7 +67,7 @@ func ParsePin(arg string) (PinRef, error) {
 		return PinRef{}, fmt.Errorf("invalid pin ref %q: missing pin query parameter", arg)
 	}
 
-	return PinRef(parsedURL), nil
+	return parsedURL, nil
 }
 
 // ParsePinFetch parses a pin reference with an optional colon-delimited field override.
@@ -190,48 +190,44 @@ func DedupAndUnion(fetches []PinFetch) []PinFetch {
 	return merged
 }
 
-type parsedReportURL struct {
-	Session SessionRef
-	Pin     int64
-}
-
-func parseReportURL(arg string) (parsedReportURL, error) {
+// ParseReport parses a report URL with an optional pin number. Pin is zero for a session URL.
+func ParseReport(arg string) (PinRef, error) {
 	value := strings.TrimSpace(arg)
 	if value == "" {
-		return parsedReportURL{}, fmt.Errorf("empty value")
+		return PinRef{}, fmt.Errorf("empty value")
 	}
 	u, err := url.Parse(value)
 	if err != nil || u.Scheme == "" || u.Host == "" {
-		return parsedReportURL{}, fmt.Errorf("expected Disbug report URL")
+		return PinRef{}, fmt.Errorf("expected Disbug report URL")
 	}
 
 	parts := strings.Split(strings.Trim(u.EscapedPath(), "/"), "/")
 	if len(parts) != 5 || parts[1] != "projects" || parts[3] != "sessions" {
-		return parsedReportURL{}, fmt.Errorf("expected path /<team>/projects/<project>/sessions/<session>/")
+		return PinRef{}, fmt.Errorf("expected path /<team>/projects/<project>/sessions/<session>/")
 	}
 
 	teamSlug, err := url.PathUnescape(parts[0])
 	if err != nil || teamSlug == "" {
-		return parsedReportURL{}, fmt.Errorf("invalid team slug")
+		return PinRef{}, fmt.Errorf("invalid team slug")
 	}
 	projectID, err := parsePositiveInt(parts[2])
 	if err != nil {
-		return parsedReportURL{}, fmt.Errorf("invalid project id: %w", err)
+		return PinRef{}, fmt.Errorf("invalid project id: %w", err)
 	}
 	sessionNumber, err := parsePositiveInt(parts[4])
 	if err != nil {
-		return parsedReportURL{}, fmt.Errorf("invalid session number: %w", err)
+		return PinRef{}, fmt.Errorf("invalid session number: %w", err)
 	}
 
 	pin := int64(0)
 	if pinRaw := strings.TrimSpace(u.Query().Get("pin")); pinRaw != "" {
 		pin, err = parsePositiveInt(pinRaw)
 		if err != nil {
-			return parsedReportURL{}, fmt.Errorf("invalid pin number: %w", err)
+			return PinRef{}, fmt.Errorf("invalid pin number: %w", err)
 		}
 	}
 
-	return parsedReportURL{
+	return PinRef{
 		Session: SessionRef{TeamSlug: teamSlug, ProjectID: projectID, SessionNumber: sessionNumber},
 		Pin:     pin,
 	}, nil

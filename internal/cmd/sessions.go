@@ -11,11 +11,12 @@ import (
 
 // SessionsCmd lists sessions.
 type SessionsCmd struct {
-	Status  string `help:"Filter by status" enum:"open,resolved,dismissed," default:""`
-	Project string `help:"Filter by project slug"`
-	Limit   int    `help:"Max results (1-100)" default:"50"`
-	Cursor  string `help:"Pagination cursor"`
-	Since   string `help:"Only include sessions newer than this duration, e.g. 30s, 15m, or 2h."`
+	Status      string `help:"Filter by status" enum:"open,resolved,dismissed," default:""`
+	Project     string `help:"Filter by project slug"`
+	Limit       int    `help:"Max results (1-100)" default:"50"`
+	Cursor      string `help:"Pagination cursor"`
+	IncludePins bool   `help:"Include pin feedback, attachments, and recording metadata."`
+	Since       string `help:"Only include sessions newer than this duration, e.g. 30s, 15m, or 2h."`
 }
 
 // Run lists sessions and writes the paginated response as JSON.
@@ -38,6 +39,7 @@ func (c *SessionsCmd) Run(ctx context.Context, b bindings) error {
 	}
 
 	resp, err := cli.ListSessions(ctx, &client.ListSessionsParams{
+		IncludePins:    c.IncludePins,
 		Status:         c.Status,
 		Project:        c.Project,
 		Limit:          c.Limit,

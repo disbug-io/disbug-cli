@@ -2,7 +2,7 @@
 
 Disbug CLI and MCP server for AI coding agents.
 
-A single Go binary that reads bug-report sessions from your team's Disbug instance, plus downloaded local report JSON files. Use the CLI from shell-capable agents, or connect its MCP server to an MCP-native agent.
+A single Go binary that reads bug-report sessions from your team's Disbug instance, plus previously saved report JSON files. Use the CLI from shell-capable agents, or connect its MCP server to an MCP-native agent.
 
 ## Install
 
@@ -57,9 +57,10 @@ For individual setup steps:
 disbug login                 # authenticate in the browser
 disbug configure             # connect detected agents and install the workflow skill
 disbug doctor                # verify login, backend, MCP, and skill setup
-disbug sessions --status open
+disbug sessions --status open --include-pins
 disbug session https://app.disbug.io/acme/projects/2/sessions/5/
 disbug pin 'https://app.disbug.io/acme/projects/2/sessions/5/?pin=1' --fields console,network
+disbug video download 'https://app.disbug.io/acme/projects/2/sessions/5/?pin=1' --output ./recording.mp4
 disbug attachment download 'https://app.disbug.io/acme/projects/2/sessions/5/?pin=1' 42 --output ./notes.md
 disbug pin status 'https://app.disbug.io/acme/projects/2/sessions/5/?pin=1' resolved --note 'Fixed and verified checkout validation.'
 disbug session status https://app.disbug.io/acme/projects/2/sessions/5/ resolved --note 'All reported pins verified.'
@@ -70,9 +71,30 @@ disbug inspect ./disbug-report-example.json
 
 The installed `using-disbug` skill teaches investigation workflow and capability selection. Command syntax remains in `disbug --help` and `disbug <command> --help`; MCP tool syntax remains in each tool's schema.
 
-### Inspect a downloaded local report
+### Retrieve cloud video evidence
 
-The Chrome extension can download a self-contained local report JSON when a user does not want to save a session to cloud. Inspect it without dumping screenshots or replay bytes into the terminal:
+Session detail, pin reads, pin search, and JSONL watch events surface recording
+pins with `recording` metadata, including state, duration and trim in
+milliseconds, and playback and poster URLs when available. Add
+`--include-pins` to `disbug sessions` or set `include_pins: true` in the
+`list_sessions` MCP tool to see recording pins in the listing. Older reports
+can expose a session-level `recording` or a `video_recording` file. The expanded
+list includes modern recording metadata when the server provides it. Read the
+session or selected pin for legacy video details.
+
+Run `disbug video download <report-url-with-pin>` or call `download_video` with
+that URL as `target` to retrieve the selected pin's playable video. Use a plain
+report URL for legacy video stored on the session. Downloads request a fresh
+playback URL and return JSON with an absolute local `path`, `playback_url`,
+`content_type` and `size_bytes`. The CLI defaults to a private file in the
+Disbug video cache. Use `--output` to save to a new file at a chosen path.
+The MCP tool also returns a playback resource link for clients that can open it.
+Its file path points to the machine running the MCP server. Signed URLs can
+expire, so rerun the download for a fresh link and keep the links private.
+
+### Inspect a saved report file
+
+Use `disbug inspect` to read a previously saved Disbug report JSON file from disk.
 
 ```bash
 disbug inspect ./disbug-report-example.json
@@ -84,9 +106,9 @@ disbug inspect ./disbug-report-example.json --pin 2 --fields screenshot,replay
 
 ### Use as an MCP server
 
-Disbug exposes read MCP tools for cloud reports: `whoami`, `list_sessions`, `get_session`, `get_pin`, `get_pins`, `download_attachment`, `search_sessions`, and `search_pins`. Session and pin results include attachment filenames and IDs; `download_attachment` returns the selected file's content directly to the agent. Explicit status writes use `set_session_status` and `set_pin_status`; both accept an optional agent note.
+Disbug exposes read MCP tools for cloud reports: `whoami`, `list_sessions`, `get_session`, `get_pin`, `get_pins`, `download_video`, `download_attachment`, `search_sessions`, and `search_pins`. Session and pin results include attachment filenames and IDs; `download_attachment` returns the selected file's content directly to the agent. Explicit status writes use `set_session_status` and `set_pin_status`; both accept an optional agent note.
 
-For downloaded local report JSON files, use `inspect_local_report` with a filesystem path. It returns the same lightweight summary as `disbug inspect`, and can inspect a single pin with selected fields without needing native host setup or a cloud upload.
+Use `inspect_local_report` with the filesystem path of a previously saved report JSON file. It returns the same lightweight summary as `disbug inspect`, and can inspect a single pin with selected fields without needing native host setup or a cloud upload.
 
 Run `disbug configure` for Codex, Claude Code, or Cursor. Manual setup recipes and unsupported-client fallbacks are also available:
 

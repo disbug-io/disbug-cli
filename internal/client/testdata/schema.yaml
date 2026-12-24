@@ -87,6 +87,12 @@ paths:
       security:
         - bearerAuth: []
       parameters:
+        - name: include
+          in: query
+          description: Include compact pins instead of the pin count and first feedback.
+          schema:
+            type: string
+            enum: [pins]
         - name: status
           in: query
           required: false
@@ -470,8 +476,6 @@ components:
         - report_url
         - url
         - status
-        - pin_count
-        - first_pin_feedback
         - reporter
         - updated_at
         - free_tier_locked
@@ -500,6 +504,13 @@ components:
             - open
             - resolved
             - dismissed
+        report_type:
+          type: string
+          description: Older servers may identify a session-level recording.
+        pins:
+          type: array
+          items:
+            $ref: "#/components/schemas/SessionListPin"
         pin_count:
           type: integer
           minimum: 0
@@ -564,10 +575,21 @@ components:
         updated_at:
           type: string
           format: date-time
+        recording:
+          allOf:
+            - $ref: "#/components/schemas/Recording"
+          nullable: true
+          description: Older session-level recording metadata.
+        video_recording:
+          type: string
+          nullable: true
+          description: Legacy session-level video file URL.
+        report_type:
+          type: string
         pins:
           type: array
           items:
-            $ref: "#/components/schemas/PinLite"
+            $ref: "#/components/schemas/SessionPin"
         agent_log:
           type: array
           items:
@@ -604,6 +626,51 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/AgentActivity"
+    Recording:
+      type: object
+      properties:
+        capture_id:
+          type: string
+          format: uuid
+        state:
+          type: string
+        duration_ms:
+          type: integer
+        trim_start_ms:
+          type: integer
+        trim_end_ms:
+          type: integer
+        playback_url:
+          type: string
+          description: A fresh URL is available when the recording is ready.
+        poster_url:
+          type: string
+        failure_code:
+          type: string
+    SessionListPin:
+      type: object
+      properties:
+        number:
+          type: integer
+        feedback:
+          type: string
+        recording:
+          allOf:
+            - $ref: "#/components/schemas/Recording"
+          nullable: true
+        attachments:
+          type: array
+          items:
+            $ref: "#/components/schemas/Attachment"
+    SessionPin:
+      allOf:
+        - $ref: "#/components/schemas/PinLite"
+        - type: object
+          properties:
+            video_recording:
+              type: string
+              nullable: true
+              description: Legacy pin video file URL.
     PinLite:
       type: object
       required:
@@ -619,6 +686,10 @@ components:
         number:
           type: integer
           minimum: 1
+        recording:
+          allOf:
+            - $ref: "#/components/schemas/Recording"
+          nullable: true
         feedback:
           type: string
         status:

@@ -57,33 +57,46 @@ func New(apiURL, token, userAgent string, sleeper seams.Sleeper, doer seams.HTTP
 	if sleeper == nil {
 		sleeper = seams.DefaultSleeper()
 	}
-	if doer == nil {
-		doer = seams.DefaultHTTPDoer()
+	transport := http.DefaultTransport
+	if doer != nil {
+		transport = doerRoundTripper{doer: doer}
 	}
 	if clock == nil {
 		clock = seams.DefaultClock()
 	}
 
 	authenticatedTransport := &authTransport{
-		base:      doerRoundTripper{doer: doer},
+		base:      transport,
 		token:     token,
 		userAgent: userAgent,
 	}
 
 	return &Client{
 		client: &http.Client{
-			Transport: newRetryTransport(authenticatedTransport, sleeper),
-			Timeout:   defaultTimeout,
+			Transport:     newRetryTransport(authenticatedTransport, sleeper),
+			Timeout:       defaultTimeout,
+			CheckRedirect: checkAPIRedirect,
 		},
 		noRetryClient: &http.Client{
-			Transport: authenticatedTransport,
-			Timeout:   defaultTimeout,
+			Transport:     authenticatedTransport,
+			Timeout:       defaultTimeout,
+			CheckRedirect: checkAPIRedirect,
 		},
 		apiURL:    normalizeAPIURL(apiURL),
 		userAgent: userAgent,
 		sem:       make(chan struct{}, maxConcurrentDoJSON),
 		clock:     clock,
 	}
+}
+
+// The auth transport adds the bearer token to every request it receives.
+func checkAPIRedirect(req *http.Request, via []*http.Request) error {
+	first := via[0].URL
+	if len(via) >= 10 || req.URL.User != nil || req.URL.Scheme != first.Scheme ||
+		!strings.EqualFold(req.URL.Host, first.Host) {
+		return http.ErrUseLastResponse
+	}
+	return nil
 }
 
 type doerRoundTripper struct {

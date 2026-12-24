@@ -15,7 +15,7 @@ import (
 	"strings"
 )
 
-// Bundle is a portable local Disbug report downloaded from the Chrome extension.
+// Bundle is a portable Disbug report saved as a local JSON file.
 type Bundle struct {
 	Path    string
 	hash    string

@@ -38,21 +38,25 @@ type watchEvent struct {
 }
 
 type watchSession struct {
-	ID        string     `json:"id"`
-	Ref       string     `json:"ref"`
-	URL       string     `json:"url,omitempty"`
-	CreatedAt string     `json:"created_at"`
-	Status    string     `json:"status"`
-	Project   string     `json:"project,omitempty"`
-	SourceURL string     `json:"source_url,omitempty"`
-	PinCount  int        `json:"pin_count"`
-	Pins      []watchPin `json:"pins"`
+	ID             string            `json:"id"`
+	Ref            string            `json:"ref"`
+	URL            string            `json:"url,omitempty"`
+	CreatedAt      string            `json:"created_at"`
+	Status         string            `json:"status"`
+	Project        string            `json:"project,omitempty"`
+	SourceURL      string            `json:"source_url,omitempty"`
+	PinCount       int               `json:"pin_count"`
+	Pins           []watchPin        `json:"pins"`
+	Recording      *client.Recording `json:"recording,omitempty"`
+	VideoRecording string            `json:"video_recording,omitempty"`
 }
 
 type watchPin struct {
-	PinNumber int    `json:"pin_number"`
-	Feedback  string `json:"feedback"`
-	URL       string `json:"url,omitempty"`
+	PinNumber      int               `json:"pin_number"`
+	Feedback       string            `json:"feedback"`
+	URL            string            `json:"url,omitempty"`
+	Recording      *client.Recording `json:"recording,omitempty"`
+	VideoRecording string            `json:"video_recording,omitempty"`
 }
 
 type cloudWatchOptions struct {
@@ -279,9 +283,11 @@ func cloudWatchEvent(
 			pinURL = *pin.URL
 		}
 		pins = append(pins, watchPin{
-			PinNumber: int(pin.Number),
-			Feedback:  pin.Feedback,
-			URL:       pinURL,
+			PinNumber:      int(pin.Number),
+			Feedback:       pin.Feedback,
+			URL:            pinURL,
+			Recording:      pin.Recording,
+			VideoRecording: pin.VideoRecording,
 		})
 	}
 	sort.SliceStable(pins, func(i, j int) bool {
@@ -325,15 +331,17 @@ func cloudWatchEvent(
 		Backfill:  backfill,
 		EmittedAt: emittedAt.UTC().Format(time.RFC3339),
 		Session: watchSession{
-			ID:        id,
-			Ref:       reportURL,
-			URL:       reportURL,
-			CreatedAt: createdAt,
-			Status:    status,
-			Project:   project,
-			SourceURL: sourceURL,
-			PinCount:  pinCount,
-			Pins:      pins,
+			ID:             id,
+			Ref:            reportURL,
+			URL:            reportURL,
+			CreatedAt:      createdAt,
+			Status:         status,
+			Project:        project,
+			SourceURL:      sourceURL,
+			PinCount:       pinCount,
+			Pins:           pins,
+			Recording:      detail.Recording,
+			VideoRecording: detail.VideoRecording,
 		},
 	}, nil
 }
@@ -444,11 +452,17 @@ func (e watchEmitter) emit(ctx context.Context, event watchEvent) error {
 
 func textWatchEvent(event watchEvent) string {
 	firstFeedback := ""
+	hasVideo := event.Session.Recording != nil || event.Session.VideoRecording != ""
 	if len(event.Session.Pins) > 0 {
-		firstFeedback = event.Session.Pins[0].Feedback
+		firstPin := event.Session.Pins[0]
+		firstFeedback = firstPin.Feedback
+		hasVideo = hasVideo || firstPin.Recording != nil || firstPin.VideoRecording != ""
 	}
 	if firstFeedback == "" {
 		firstFeedback = "(no pins)"
+		if hasVideo {
+			firstFeedback = "(video recording)"
+		}
 	}
 	return fmt.Sprintf(
 		"[NEW %s] %s - %s (%d pins)",
