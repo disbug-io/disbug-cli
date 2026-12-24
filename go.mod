@@ -2,7 +2,7 @@ module github.com/disbug-io/disbug-cli
 
 go 1.25.0
 
-toolchain go1.26.11
+toolchain go1.26.12
 
 require (
 	github.com/alecthomas/kong v1.17.0
