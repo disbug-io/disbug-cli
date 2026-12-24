@@ -38,7 +38,7 @@ type CLI struct {
 	Attachment AttachmentCmd `cmd:"" name:"attachment" help:"Download a file attached to a cloud pin."`
 	Search     SearchCmd     `cmd:"" name:"search" help:"Search cloud sessions or pins."`
 	Watch      WatchCmd      `cmd:"" name:"watch" help:"Stream newly saved cloud sessions as events."`
-	Inspect    InspectCmd    `cmd:"" name:"inspect" help:"Inspect a downloaded local report JSON file."`
+	Inspect    InspectCmd    `cmd:"" name:"inspect" help:"Inspect a previously saved report JSON file."`
 
 	Login     LoginCmd     `cmd:"" name:"login" help:"Authenticate and save a Disbug token profile."`
 	Onboard   OnboardCmd   `cmd:"" name:"onboard" help:"Run the short automated Developer onboarding flow."`

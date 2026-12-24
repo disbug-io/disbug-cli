@@ -2,7 +2,7 @@
 
 Disbug CLI and MCP server for AI coding agents.
 
-A single Go binary that reads bug-report sessions from your team's Disbug instance, plus downloaded local report JSON files. Use the CLI from shell-capable agents, or connect its MCP server to an MCP-native agent.
+A single Go binary that reads bug-report sessions from your team's Disbug instance, plus previously saved report JSON files. Use the CLI from shell-capable agents, or connect its MCP server to an MCP-native agent.
 
 ## Install
 
@@ -92,9 +92,9 @@ The MCP tool also returns a playback resource link for clients that can open it.
 Its file path points to the machine running the MCP server. Signed URLs can
 expire, so rerun the download for a fresh link and keep the links private.
 
-### Inspect a downloaded local report
+### Inspect a saved report file
 
-The Chrome extension can download a self-contained local report JSON when a user does not want to save a session to cloud. Inspect it without dumping screenshots or replay bytes into the terminal:
+Use `disbug inspect` to read a previously saved Disbug report JSON file from disk.
 
 ```bash
 disbug inspect ./disbug-report-example.json
@@ -108,7 +108,7 @@ disbug inspect ./disbug-report-example.json --pin 2 --fields screenshot,replay
 
 Disbug exposes read MCP tools for cloud reports: `whoami`, `list_sessions`, `get_session`, `get_pin`, `get_pins`, `download_video`, `download_attachment`, `search_sessions`, and `search_pins`. Session and pin results include attachment filenames and IDs; `download_attachment` returns the selected file's content directly to the agent. Explicit status writes use `set_session_status` and `set_pin_status`; both accept an optional agent note.
 
-For downloaded local report JSON files, use `inspect_local_report` with a filesystem path. It returns the same lightweight summary as `disbug inspect`, and can inspect a single pin with selected fields without needing native host setup or a cloud upload.
+Use `inspect_local_report` with the filesystem path of a previously saved report JSON file. It returns the same lightweight summary as `disbug inspect`, and can inspect a single pin with selected fields without needing native host setup or a cloud upload.
 
 Run `disbug configure` for Codex, Claude Code, or Cursor. Manual setup recipes and unsupported-client fallbacks are also available:
 
